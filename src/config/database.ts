@@ -14,3 +14,11 @@ export const pool = new Pool({
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
 });
+
+pool.on("connect", () => {
+  console.log("New PostgreSQL connection established");
+});
+
+pool.on("remove", () => {
+  console.log("PostgreSQL connection removed");
+});

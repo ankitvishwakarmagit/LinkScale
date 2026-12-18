@@ -1,0 +1,40 @@
+# Day 10 – PostgreSQL Connection Pooling and Performance
+
+## 1. Connection Pooling
+- Studied why creating a new database connection for every request is inefficient.
+- Used `pg.Pool` to maintain and reuse PostgreSQL connections.
+- Understood how connection pooling reduces connection-establishment overhead and manages concurrent database requests.
+
+## 2. Pool Configuration
+Configured the connection pool in `src/config/database.ts`:
+
+- `max: 10` – Maximum number of connections per application process.
+- `idleTimeoutMillis: 30000` – Removes idle connections after 30 seconds.
+- `connectionTimeoutMillis: 2000` – Maximum time to wait when establishing a connection.
+
+## 3. Connection Monitoring
+- Added temporary `connect` and `remove` event listeners to monitor connection lifecycle.
+- Created a diagnostic endpoint to inspect:
+  - `totalConnections` – Total clients currently in the pool.
+  - `idleConnections` – Available connections.
+  - `waitingRequests` – Requests waiting for a connection.
+
+## 4. Query Performance Measurement
+- Used Node.js `performance.now()` to measure PostgreSQL query round-trip latency.
+- Collected 40 measurements during repeated URL lookup requests.
+- Observed latency variation, including slower initial and occasional requests.
+- Learned that these measurements include application-to-database round-trip overhead, not just SQL execution time.
+
+## 5. Testing and Observations
+- Repeatedly tested `GET /api/urls/3`.
+- Verified that the connection was returned to the pool after query execution.
+- Observed pool statistics: 1 total connection, 1 idle connection, and 0 waiting requests.
+- Confirmed that the connection could be reused instead of establishing a new connection for every request.
+
+## Key Learnings
+- Connection pooling improves database connection management and resource utilization.
+- Pool size must be considered across all backend instances, not just one process.
+- Query latency can fluctuate due to application, network, and database overhead.
+- Monitoring pool statistics helps identify connection exhaustion and waiting requests.
+
+**Status:** PostgreSQL connection pooling configured and connection reuse verified.
