@@ -1,6 +1,5 @@
 
 import { pool } from "../config/database";
-
 import { encodeBase62 } from "../utils/base62";
 
 export async function createUrl(originalUrl: string) {
@@ -28,6 +27,7 @@ export async function createUrl(originalUrl: string) {
     );
 
     await client.query("COMMIT");
+
     return updated.rows[0];
   } catch (error) {
     await client.query("ROLLBACK");
@@ -39,12 +39,12 @@ export async function createUrl(originalUrl: string) {
 
 export async function getUrlByShortCode(shortCode: string) {
   const result = await pool.query(
-  `SELECT id, short_code, original_url, created_at,
-          expires_at, is_active
-   FROM urls
-   WHERE short_code = $1`,
-  [shortCode]
-);
+    `SELECT id, short_code, original_url, created_at,
+            expires_at, is_active
+     FROM urls
+     WHERE short_code = $1`,
+    [shortCode]
+  );
 
   return result.rows[0] ?? null;
 }
