@@ -1,0 +1,9 @@
+
+CREATE TABLE urls (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    short_code VARCHAR(20) UNIQUE,
+    original_url TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE
+);
