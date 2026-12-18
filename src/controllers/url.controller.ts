@@ -4,6 +4,9 @@ import {
   createUrl,
   getUrlByShortCode,
 } from "../services/url.service";
+import { isValidHttpUrl } from "../utils/validate-url";
+
+
 
 export async function createUrlController(
   req: Request,
@@ -12,10 +15,10 @@ export async function createUrlController(
   try {
     const { originalUrl } = req.body;
 
-    if (!originalUrl || typeof originalUrl !== "string") {
+    if (!isValidHttpUrl(originalUrl)) {
       return res.status(400).json({
         success: false,
-        message: "A valid originalUrl is required",
+        message: "A valid HTTP or HTTPS URL is required",
       });
     }
 

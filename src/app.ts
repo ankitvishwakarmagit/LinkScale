@@ -3,6 +3,8 @@ import express from "express";
 import healthRoutes from "./routes/health.routes";
 import dbHealthRoutes from "./routes/db-health.routes";
 import urlRoutes from "./routes/url.routes";
+import redirectRoutes from "./routes/redirect.routes";
+
 
 
 
@@ -15,5 +17,7 @@ app.use("/health", healthRoutes);
 app.use("/health/db", dbHealthRoutes);
 
 app.use("/api/urls", urlRoutes);
+
+app.use("/", redirectRoutes);
 
 export default app;
