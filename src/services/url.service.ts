@@ -27,7 +27,6 @@ export async function createUrl(originalUrl: string) {
     );
 
     await client.query("COMMIT");
-
     return updated.rows[0];
   } catch (error) {
     await client.query("ROLLBACK");
@@ -43,6 +42,19 @@ export async function getUrlByShortCode(shortCode: string) {
             expires_at, is_active
      FROM urls
      WHERE short_code = $1`,
+    [shortCode]
+  );
+
+  return result.rows[0] ?? null;
+}
+
+// Deactivate an existing URL
+export async function deactivateUrl(shortCode: string) {
+  const result = await pool.query(
+    `UPDATE urls
+     SET is_active = FALSE
+     WHERE short_code = $1
+     RETURNING short_code`,
     [shortCode]
   );
 
