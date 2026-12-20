@@ -5,6 +5,12 @@ import {
   stopOutboxWorker,
   waitForOutboxWorker,
 } from "./workers/outbox.worker";
+import {
+  startAnalyticsWorker,
+  stopAnalyticsWorker,
+  waitForAnalyticsWorker,
+} from "./workers/analytics.worker";
+
 import { pool } from "./config/database";
 import type { Server } from "node:http";
 
@@ -35,6 +41,7 @@ const app = (
   server = app.listen(PORT, () => {
     console.log(`LinkScale server running on port ${PORT}`);
     startOutboxWorker();
+    startAnalyticsWorker();
   });
 }
 
@@ -46,8 +53,10 @@ async function shutdown(signal: string) {
   console.log(`${signal} received. Shutting down LinkScale...`);
 
   stopOutboxWorker();
+  stopAnalyticsWorker();
 
   await waitForOutboxWorker();
+  await waitForAnalyticsWorker();
 
   if (server) {
     await new Promise<void>((resolve, reject) => {

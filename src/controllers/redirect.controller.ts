@@ -1,11 +1,8 @@
-
 import { Request, Response } from "express";
 import { getUrlByShortCode } from "../services/url.service";
-import {
-  getCachedUrl,
-  setCachedUrl,
-} from "../services/cache.service";
+import { getCachedUrl, setCachedUrl } from "../services/cache.service";
 import { isValidHttpUrl } from "../utils/validate-url";
+import { recordClickEvent } from "../services/analytics.service";
 
 export async function redirectController(req: Request, res: Response) {
   const shortCode = req.params.shortCode;
@@ -26,11 +23,8 @@ export async function redirectController(req: Request, res: Response) {
       console.error("Redis cache read failed:", error);
     }
 
-   
-
     // Step 2: Cache miss - fetch from PostgreSQL
     if (!url) {
-     
       const dbUrl = await getUrlByShortCode(shortCode);
 
       if (!dbUrl) {
@@ -62,10 +56,7 @@ export async function redirectController(req: Request, res: Response) {
       });
     }
 
-    if (
-      url.expires_at &&
-      new Date(url.expires_at) <= new Date()
-    ) {
+    if (url.expires_at && new Date(url.expires_at) <= new Date()) {
       return res.status(410).json({
         message: "URL expired",
       });
@@ -78,9 +69,20 @@ export async function redirectController(req: Request, res: Response) {
       });
     }
 
-    // Step 6: Redirect
-    return res.redirect(302, url.original_url);
+    // Step 6: Record click event
+    try {
+      await recordClickEvent(
+        shortCode,
+        req.get("referer") ?? null,
+        req.get("user-agent") ?? null,
+      );
+    } catch (error) {
+      console.error("Analytics event recording failed:", error);
+    }
 
+    // Step 7: Redirect
+    return res.redirect(302, url.original_url);
+    
   } catch (error) {
     console.error("Redirect failed:", error);
 
