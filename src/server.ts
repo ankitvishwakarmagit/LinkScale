@@ -1,5 +1,6 @@
 
 import { redis } from "./config/redis";
+import { startOutboxWorker } from "./workers/outbox.worker";
 
 async function startServer() {
   if (redis.status !== "ready") {
@@ -22,6 +23,7 @@ const PORT = process.env.PORT || 3000;
 
 app.listen(Number(PORT), () => {
   console.log(`LinkScale server running on port ${PORT}`);
+  startOutboxWorker();
 });
 }
 

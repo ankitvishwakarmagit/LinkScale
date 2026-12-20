@@ -5,7 +5,7 @@ import {
   getUrlByShortCode,
   deactivateUrl,
 } from "../services/url.service";
-import { deleteCachedUrl } from "../services/cache.service";
+
 import { isValidHttpUrl } from "../utils/validate-url";
 
 export async function createUrlController(
@@ -98,19 +98,6 @@ export async function deactivateUrlController(
         message: "URL not found",
       });
     }
-
-    try {
-      await deleteCachedUrl(shortCode);
-    } catch (error) {
-      console.error("Redis cache invalidation failed:", error);
-
-      return res.status(503).json({
-        success: false,
-        message:
-          "URL deactivated in database, but cache invalidation failed. Retry cache invalidation.",
-      });
-    }
-
     return res.status(200).json({
       success: true,
       message: "URL deactivated successfully",

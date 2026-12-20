@@ -49,14 +49,47 @@ export async function getUrlByShortCode(shortCode: string) {
 }
 
 // Deactivate an existing URL
-export async function deactivateUrl(shortCode: string) {
-  const result = await pool.query(
-    `UPDATE urls
-     SET is_active = FALSE
-     WHERE short_code = $1
-     RETURNING short_code`,
-    [shortCode]
-  );
 
-  return result.rows[0] ?? null;
+export async function deactivateUrl(shortCode: string) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `UPDATE urls
+       SET is_active = FALSE
+       WHERE short_code = $1
+       RETURNING short_code`,
+      [shortCode]
+    );
+
+    // No URL found: don't create an outbox event.
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    // Persist the cache invalidation event.
+    await client.query(
+      `INSERT INTO outbox_events (event_type, payload)
+       VALUES ($1, $2::jsonb)`,
+      [
+        "URL_DEACTIVATED",
+        JSON.stringify({
+          shortCode: result.rows[0].short_code,
+        }),
+      ]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
+
