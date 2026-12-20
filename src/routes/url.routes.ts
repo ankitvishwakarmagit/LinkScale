@@ -6,9 +6,11 @@ import {
   deactivateUrlController,
 } from "../controllers/url.controller";
 
+import { createUrlRateLimiter } from "../middleware/rate-limiter";
+
 const router = Router();
 
-router.post("/", createUrlController);
+router.post("/", createUrlRateLimiter, createUrlController);
 
 router.patch(
   "/:shortCode/deactivate",
