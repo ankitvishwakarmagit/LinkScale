@@ -1,6 +1,15 @@
 
 import { redis } from "./config/redis";
-import { startOutboxWorker } from "./workers/outbox.worker";
+import {
+  startOutboxWorker,
+  stopOutboxWorker,
+  waitForOutboxWorker,
+} from "./workers/outbox.worker";
+import { pool } from "./config/database";
+import type { Server } from "node:http";
+
+let server: Server | undefined;
+let isShuttingDown = false;
 
 async function startServer() {
   if (redis.status !== "ready") {
@@ -11,23 +20,59 @@ async function startServer() {
 
   await redis.ping();
 
-  const appModule = await import("./app.js");
+ const appModule = await import("./app.js");
 
 const app = (
   appModule as unknown as {
-    default: import("express").Express;
+    default: {
+      default: import("express").Express;
+    };
   }
-).default;
+).default.default;
 
-const PORT = process.env.PORT || 3000;
+  const PORT = Number(process.env.PORT || 3000);
 
-app.listen(Number(PORT), () => {
-  console.log(`LinkScale server running on port ${PORT}`);
-  startOutboxWorker();
-});
+  server = app.listen(PORT, () => {
+    console.log(`LinkScale server running on port ${PORT}`);
+    startOutboxWorker();
+  });
 }
+
+async function shutdown(signal: string) {
+  if (isShuttingDown) return;
+
+  isShuttingDown = true;
+
+  console.log(`${signal} received. Shutting down LinkScale...`);
+
+  stopOutboxWorker();
+
+  await waitForOutboxWorker();
+
+  if (server) {
+    await new Promise<void>((resolve, reject) => {
+      server!.close((error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  }
+
+  await redis.quit();
+  await pool.end();
+
+  console.log("LinkScale shutdown complete");
+}
+
+process.on("SIGINT", () => {
+  void shutdown("SIGINT");
+});
+
+process.on("SIGTERM", () => {
+  void shutdown("SIGTERM");
+});
 
 startServer().catch((error) => {
   console.error("Server startup failed:", error);
-  process.exit(1);
+  process.exitCode = 1;
 });
