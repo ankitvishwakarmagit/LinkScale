@@ -1,5 +1,10 @@
 
 import { pool } from "../config/database";
+import {
+  startMetrics,
+  recordProcessedEvent,
+  recordFailedAttempt,
+} from "../services/analytics.metrics";
 
 interface ClickEvent {
   id: string;
@@ -12,6 +17,7 @@ const MAX_ATTEMPTS = 5;
 const BASE_RETRY_DELAY_SECONDS = 2;
 
 export async function processAnalyticsEvent(): Promise<boolean> {
+  const startedAt = Date.now();
   const client = await pool.connect();
 
   let event: ClickEvent | undefined;
@@ -70,12 +76,15 @@ export async function processAnalyticsEvent(): Promise<boolean> {
 
     await client.query("COMMIT");
 
+    recordProcessedEvent(Date.now() - startedAt);
+
     console.log(`Analytics event processed: ${event.id}`);
 
     return true;
 
   } catch (error) {
     await client.query("ROLLBACK");
+    recordFailedAttempt(Date.now() - startedAt);
 
     if (event) {
       const nextAttempts = event.attempts + 1;
@@ -134,6 +143,7 @@ export function startAnalyticsWorker() {
   if (workerStarted) return;
 
   workerStarted = true;
+  startMetrics();
 
   console.log("Analytics worker started");
 
