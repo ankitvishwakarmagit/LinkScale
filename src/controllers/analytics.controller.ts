@@ -1,0 +1,50 @@
+
+import { Request, Response } from "express";
+import { pool } from "../config/database";
+import { getUrlAnalytics } from "../services/analytics.service";
+
+export async function getAnalyticsController(
+  req: Request,
+  res: Response
+) {
+  const shortCode = req.params.shortCode;
+
+  if (typeof shortCode !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid short code",
+    });
+  }
+
+  try {
+    const urlResult = await pool.query(
+      "SELECT short_code FROM urls WHERE short_code = $1",
+      [shortCode]
+    );
+
+    if (urlResult.rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Short URL not found",
+      });
+    }
+
+    const analytics = await getUrlAnalytics(shortCode);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        shortCode,
+        totalClicks: Number(analytics?.total_clicks ?? 0),
+        lastClickedAt: analytics?.last_clicked_at ?? null,
+      },
+    });
+  } catch (error) {
+    console.error("Analytics retrieval failed:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve URL analytics",
+    });
+  }
+}

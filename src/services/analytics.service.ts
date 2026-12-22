@@ -16,3 +16,19 @@ export async function recordClickEvent(
     [shortCode, referrer, userAgent]
   );
 }
+
+
+export async function getUrlAnalytics(shortCode: string) {
+  const result = await pool.query(
+    `SELECT
+      short_code,
+      total_clicks,
+      last_clicked_at
+    FROM url_analytics
+    WHERE short_code = $1`,
+    [shortCode]
+  );
+
+  return result.rows[0] ?? null;
+}
+
