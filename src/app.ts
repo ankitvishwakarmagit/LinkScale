@@ -5,6 +5,7 @@ import dbHealthRoutes from "./routes/db-health.routes";
 import urlRoutes from "./routes/url.routes";
 import redirectRoutes from "./routes/redirect.routes";
 import analyticsRoutes from "./routes/analytics.routes";
+import authRoutes from "./routes/auth.routes";
 
 
 
@@ -17,6 +18,8 @@ app.use("/health", healthRoutes);
 app.use("/health/db", dbHealthRoutes);
 
 app.use("/api/urls", urlRoutes);
+
+app.use("/api/auth", authRoutes);
 
 app.use("/api/analytics", analyticsRoutes);
 
