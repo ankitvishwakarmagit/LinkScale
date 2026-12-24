@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import {
   createUrl,
@@ -8,10 +7,7 @@ import {
 
 import { isValidHttpUrl } from "../utils/validate-url";
 
-export async function createUrlController(
-  req: Request,
-  res: Response
-) {
+export async function createUrlController(req: Request, res: Response) {
   try {
     const { originalUrl } = req.body;
 
@@ -22,7 +18,16 @@ export async function createUrlController(
       });
     }
 
-    const url = await createUrl(originalUrl);
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const url = await createUrl(originalUrl, userId);
 
     return res.status(201).json({
       success: true,
@@ -38,10 +43,7 @@ export async function createUrlController(
   }
 }
 
-export async function getUrlController(
-  req: Request,
-  res: Response
-) {
+export async function getUrlController(req: Request, res: Response) {
   try {
     const shortCode = req.params.shortCode;
 
@@ -76,10 +78,7 @@ export async function getUrlController(
 }
 
 // Deactivate URL and invalidate Redis cache
-export async function deactivateUrlController(
-  req: Request,
-  res: Response
-) {
+export async function deactivateUrlController(req: Request, res: Response) {
   try {
     const shortCode = req.params.shortCode;
 
@@ -90,7 +89,16 @@ export async function deactivateUrlController(
       });
     }
 
-    const url = await deactivateUrl(shortCode);
+    const userId = req.user?.id;
+
+if (!userId) {
+  return res.status(401).json({
+    success: false,
+    message: "Authentication required",
+  });
+}
+
+const url = await deactivateUrl(shortCode, userId);
 
     if (!url) {
       return res.status(404).json({

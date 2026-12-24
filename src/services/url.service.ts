@@ -2,17 +2,18 @@
 import { pool } from "../config/database";
 import { encodeBase62 } from "../utils/base62";
 
-export async function createUrl(originalUrl: string) {
+export async function createUrl(originalUrl: string,
+  userId: string) {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
     const inserted = await client.query(
-      `INSERT INTO urls (original_url)
-       VALUES ($1)
+      `INSERT INTO urls (original_url,user_id)
+       VALUES ($1,$2)
        RETURNING id`,
-      [originalUrl]
+      [originalUrl,userId]
     );
 
     const id = inserted.rows[0].id;
@@ -50,7 +51,8 @@ export async function getUrlByShortCode(shortCode: string) {
 
 // Deactivate an existing URL
 
-export async function deactivateUrl(shortCode: string) {
+export async function deactivateUrl(shortCode: string,
+  userId: string) {
   const client = await pool.connect();
 
   try {
@@ -59,9 +61,9 @@ export async function deactivateUrl(shortCode: string) {
     const result = await client.query(
       `UPDATE urls
        SET is_active = FALSE
-       WHERE short_code = $1
+       WHERE short_code = $1 AND user_id = $2
        RETURNING short_code`,
-      [shortCode]
+      [shortCode, userId]
     );
 
     // No URL found: don't create an outbox event.

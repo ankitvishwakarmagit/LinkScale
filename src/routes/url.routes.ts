@@ -5,15 +5,22 @@ import {
   getUrlController,
   deactivateUrlController,
 } from "../controllers/url.controller";
+import { authenticateToken } from "../middleware/auth.middleware";
 
 import { createUrlRateLimiter } from "../middleware/rate-limiter";
 
 const router = Router();
 
-router.post("/", createUrlRateLimiter, createUrlController);
+router.post(
+  "/",
+  authenticateToken,
+  createUrlRateLimiter,
+  createUrlController
+);
 
 router.patch(
   "/:shortCode/deactivate",
+  authenticateToken,
   deactivateUrlController
 );
 
