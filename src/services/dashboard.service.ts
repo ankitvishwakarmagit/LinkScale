@@ -32,8 +32,8 @@ export async function getDashboardOverview(userId: string) {
     [userId]
   );
 
-  // Fetch five most recently created URLs
-  const recentUrlsResult = await pool.query(
+  // Fetch ALL URLs belonging to this user
+  const urlsResult = await pool.query(
     `SELECT
        u.short_code,
        u.original_url,
@@ -49,8 +49,7 @@ export async function getDashboardOverview(userId: string) {
 
      WHERE u.user_id = $1
 
-     ORDER BY u.created_at DESC
-     LIMIT 5`,
+     ORDER BY u.created_at DESC`,
     [userId]
   );
 
@@ -63,11 +62,9 @@ export async function getDashboardOverview(userId: string) {
     inactiveUrls: Number(summary.inactive_urls),
     expiredUrls: Number(summary.expired_urls),
 
-    recentUrls: recentUrlsResult.rows.map((url) => ({
+    urls: urlsResult.rows.map((url) => ({
       ...url,
       total_clicks: Number(url.total_clicks),
     })),
   };
 }
-
-

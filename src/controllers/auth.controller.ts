@@ -37,13 +37,20 @@ export async function register(req: Request, res: Response) {
       message: "If eligible, a verification OTP has been sent.",
     });
   } catch (error) {
-    console.error("Signup error:", error);
+  console.error("Signup error:", error);
 
-    return res.status(500).json({
+  if (error instanceof Error && error.message === "Invalid signup details") {
+    return res.status(400).json({
       success: false,
-      message: "Unable to process signup",
+      message: "Name must be valid and password must contain 8–72 bytes.",
     });
   }
+
+  return res.status(500).json({
+    success: false,
+    message: "Unable to process signup",
+  });
+}
 }
 
 export async function verifySignup(req: Request, res: Response) {
