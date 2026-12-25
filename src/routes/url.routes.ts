@@ -24,6 +24,6 @@ router.patch(
   deactivateUrlController
 );
 
-router.get("/:shortCode", getUrlController);
+router.get("/:shortCode", authenticateToken, getUrlController);
 
 export default router;

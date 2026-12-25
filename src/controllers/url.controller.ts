@@ -54,7 +54,16 @@ export async function getUrlController(req: Request, res: Response) {
       });
     }
 
-    const url = await getUrlByShortCode(shortCode);
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const url = await getUrlByShortCode(shortCode, userId);
 
     if (!url) {
       return res.status(404).json({
@@ -76,6 +85,7 @@ export async function getUrlController(req: Request, res: Response) {
     });
   }
 }
+
 
 // Deactivate URL and invalidate Redis cache
 export async function deactivateUrlController(req: Request, res: Response) {

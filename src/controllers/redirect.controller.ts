@@ -3,6 +3,7 @@ import { getUrlByShortCode } from "../services/url.service";
 import { getCachedUrl, setCachedUrl } from "../services/cache.service";
 import { isValidHttpUrl } from "../utils/validate-url";
 import { recordClickEvent } from "../services/analytics.service";
+import { getUrlForRedirect } from "../services/url.service";
 
 export async function redirectController(req: Request, res: Response) {
   const shortCode = req.params.shortCode;
@@ -25,8 +26,7 @@ export async function redirectController(req: Request, res: Response) {
 
     // Step 2: Cache miss - fetch from PostgreSQL
     if (!url) {
-      const dbUrl = await getUrlByShortCode(shortCode);
-
+      const dbUrl = await getUrlForRedirect(shortCode);
       if (!dbUrl) {
         return res.status(404).json({
           message: "URL not found",

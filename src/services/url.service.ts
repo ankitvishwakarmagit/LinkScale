@@ -37,10 +37,25 @@ export async function createUrl(originalUrl: string,
   }
 }
 
-export async function getUrlByShortCode(shortCode: string) {
+
+export async function getUrlByShortCode(
+  shortCode: string,
+  userId: string
+) {
   const result = await pool.query(
     `SELECT id, short_code, original_url, created_at,
             expires_at, is_active
+     FROM urls
+     WHERE short_code = $1 AND user_id = $2`,
+    [shortCode, userId]
+  );
+
+  return result.rows[0] ?? null;
+}
+
+export async function getUrlForRedirect(shortCode: string) {
+  const result = await pool.query(
+    `SELECT original_url, is_active, expires_at
      FROM urls
      WHERE short_code = $1`,
     [shortCode]
@@ -48,6 +63,8 @@ export async function getUrlByShortCode(shortCode: string) {
 
   return result.rows[0] ?? null;
 }
+
+
 
 // Deactivate an existing URL
 
