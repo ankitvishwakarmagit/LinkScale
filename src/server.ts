@@ -33,7 +33,7 @@ async function startServer() {
 
   const PORT = Number(process.env.PORT || 3000);
 
-  server = app.listen(PORT, () => {
+  server = app.listen(PORT,"0.0.0.0", () => {
     console.log(`LinkScale server running on port ${PORT}`);
 
     startOutboxWorker();

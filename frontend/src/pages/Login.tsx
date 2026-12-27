@@ -36,11 +36,7 @@ export default function Login() {
       login(response.data.data.token);
       navigate("/dashboard", { replace: true });
     } catch (err: unknown) {
-      if (
-        typeof err === "object" &&
-        err !== null &&
-        "response" in err
-      ) {
+      if (typeof err === "object" && err !== null && "response" in err) {
         const axiosError = err as {
           response?: {
             data?: { message?: string };
@@ -60,43 +56,66 @@ export default function Login() {
   }
 
   return (
-    <main>
-      <h1>Login to LinkScale</h1>
-
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email"
-            required
-          />
+    <main className="auth-page">
+      <div className="auth-card">
+        <div className="auth-header">
+          <div className="auth-logo">L</div>
+          <h1>Welcome back</h1>
+          <p>Login to continue to your LinkScale dashboard.</p>
         </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            required
-          />
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="email">Email Address</label>
+            <input
+              className="form-input"
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your email"
+              autoComplete="email"
+              required
+            />
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <input
+              className="form-input"
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="error-message auth-message" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button
+            className="primary-button auth-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login to Account"}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          Don't have an account?{" "}
+          <Link to="/register">Create an account</Link>
         </div>
+      </div>
 
-        {error && <p role="alert">{error}</p>}
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-      </form>
-
-      <p>
-        Don't have an account? <Link to="/register">Sign up</Link>
+      <p className="auth-bottom-text">
+        Simple, reliable and scalable URL management.
       </p>
     </main>
   );
