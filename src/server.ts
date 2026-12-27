@@ -20,20 +20,30 @@ let isShuttingDown = false;
 async function startServer() {
   // Wait until Redis is ready.
   if (redis.status !== "ready") {
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       redis.once("ready", resolve);
+      redis.once("error", reject);
     });
   }
 
+  // Verify Redis connectivity.
   await redis.ping();
 
-  // Load Express app only after Redis is ready.
+  // Import Express app only after Redis is ready.
   const appModule = await import("./app.js");
-  const app = appModule.default as unknown as import("express").Express;
+
+  // Handle CommonJS default-export wrapping.
+  const importedApp = appModule.default as unknown as {
+    default?: import("express").Express;
+  };
+
+  const app = (
+    importedApp.default ?? appModule.default
+  ) as import("express").Express;
 
   const PORT = Number(process.env.PORT || 3000);
 
-  server = app.listen(PORT,"0.0.0.0", () => {
+  server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`LinkScale server running on port ${PORT}`);
 
     startOutboxWorker();
