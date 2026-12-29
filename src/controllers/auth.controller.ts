@@ -2,7 +2,6 @@
 import { Request, Response } from "express";
 import {
   registerUser,
-  verifySignup as verifySignupService,
   generateAccessToken,
   loginUser,
 } from "../services/auth.service";
@@ -24,82 +23,36 @@ export async function register(req: Request, res: Response) {
 
     const result = await registerUser(name, email, password);
 
-    if (result === "cooldown") {
-      return res.status(429).json({
-        success: false,
-        message: "Please wait before requesting another OTP",
-      });
-    }
-
-    // Same response for new and already-registered emails.
-    return res.status(200).json({
-      success: true,
-      message: "If eligible, a verification OTP has been sent.",
-    });
-  } catch (error) {
-  console.error("Signup error:", error);
-
-  if (error instanceof Error && error.message === "Invalid signup details") {
-    return res.status(400).json({
-      success: false,
-      message: "Name must be valid and password must contain 8–72 bytes.",
-    });
-  }
-
-  return res.status(500).json({
-    success: false,
-    message: "Unable to process signup",
-  });
-}
-}
-
-export async function verifySignup(req: Request, res: Response) {
-  try {
-    const { email, otp } = req.body;
-
-    if (
-      typeof email !== "string" ||
-      typeof otp !== "string" ||
-      !/^\d{4}$/.test(otp)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Valid email and four-digit OTP are required",
-      });
-    }
-
-    const result = await verifySignupService(email, otp);
-
-    if (result.status === "expired") {
-      return res.status(400).json({
-        success: false,
-        message: "OTP has expired. Please register again.",
-      });
-    }
-
-    if (result.status !== "verified") {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid verification request or OTP",
-      });
-    }
-
-    const token = generateAccessToken(result.userId);
-
     return res.status(201).json({
       success: true,
-      message: "Email verified and account created",
+      message: "Account created successfully",
       data: {
         userId: result.userId,
-        token,
+        token: result.token,
       },
     });
   } catch (error) {
-    console.error("OTP verification error:", error);
+    if (error instanceof Error) {
+      if (error.message === "Invalid signup details") {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide valid signup details. Password must contain 8–72 bytes.",
+        });
+      }
+
+      if (error.message === "Email already registered") {
+        return res.status(409).json({
+          success: false,
+          message: "An account with this email already exists.",
+        });
+      }
+    }
+
+    console.error("Signup error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Unable to verify signup",
+      message: "Unable to create account",
     });
   }
 }
@@ -146,8 +99,6 @@ export async function login(req: Request, res: Response) {
     });
   }
 }
-
-
 
 export async function getCurrentUser(
   req: Request,

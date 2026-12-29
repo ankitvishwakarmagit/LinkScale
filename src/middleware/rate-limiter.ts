@@ -43,12 +43,6 @@ export const registerRateLimiter = createRedisRateLimiter(
   "Too many signup requests. Please try again later."
 );
 
-export const verifySignupRateLimiter = createRedisRateLimiter(
-  15 * 60 * 1000,
-  5,
-  "rl:auth:verify:",
-  "Too many OTP verification attempts. Please try again later."
-);
 
 export const loginRateLimiter = createRedisRateLimiter(
   15 * 60 * 1000,
