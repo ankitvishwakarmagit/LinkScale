@@ -1,8 +1,8 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { Eye, EyeOff } from "lucide-react";
 
 interface LoginResponse {
   success: boolean;
@@ -21,6 +21,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,10 +29,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await api.post<LoginResponse>(
-        "/api/auth/login",
-        { email, password }
-      );
+      const response = await api.post<LoginResponse>("/api/auth/login", {
+        email,
+        password,
+      });
 
       login(response.data.data.token);
       navigate("/dashboard", { replace: true });
@@ -45,7 +46,7 @@ export default function Login() {
 
         setError(
           axiosError.response?.data?.message ||
-          "Login failed. Please try again."
+            "Login failed. Please try again.",
         );
       } else {
         setError("Unable to connect to the server.");
@@ -78,21 +79,31 @@ export default function Login() {
               required
             />
           </div>
-
           <div className="auth-field">
             <label htmlFor="password">Password</label>
-            <input
-              className="form-input"
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              required
-            />
-          </div>
 
+            <div className="password-input-wrapper">
+              <input
+                className="form-input"
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
           {error && (
             <p className="error-message auth-message" role="alert">
               {error}
@@ -109,8 +120,7 @@ export default function Login() {
         </form>
 
         <div className="auth-footer">
-          Don't have an account?{" "}
-          <Link to="/register">Create an account</Link>
+          Don't have an account? <Link to="/register">Create an account</Link>
         </div>
       </div>
 

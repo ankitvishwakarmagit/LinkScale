@@ -539,6 +539,38 @@ a {
   padding: 13px 14px;
   font-size: 13px;
 }
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.password-input-wrapper .form-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: #10b981;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.password-toggle:hover {
+  color: #059669;
+}
 
 .auth-hint {
   color: var(--muted);

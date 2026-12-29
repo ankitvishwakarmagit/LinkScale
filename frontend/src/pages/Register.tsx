@@ -1,10 +1,10 @@
-
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import api from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { Eye, EyeOff } from "lucide-react";
 
 interface AuthResponse {
   success: boolean;
@@ -25,6 +25,7 @@ export default function Register() {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleRegister(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -33,10 +34,11 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const response = await api.post<AuthResponse>(
-        "/api/auth/register",
-        { name, email, password }
-      );
+      const response = await api.post<AuthResponse>("/api/auth/register", {
+        name,
+        email,
+        password,
+      });
 
       const token = response.data.data?.token;
 
@@ -48,9 +50,7 @@ export default function Register() {
       navigate("/dashboard", { replace: true });
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
-        setError(
-          err.response?.data?.message || "Registration failed."
-        );
+        setError(err.response?.data?.message || "Registration failed.");
       } else if (err instanceof Error) {
         setError(err.message);
       } else {
@@ -103,38 +103,30 @@ export default function Register() {
               required
             />
           </div>
-
           <div className="auth-field">
             <label htmlFor="password">Password</label>
 
-            <input
-              className="form-input"
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters"
-              autoComplete="new-password"
-              minLength={8}
-              maxLength={72}
-              required
-            />
+            <div className="password-input-wrapper">
+              <input
+                className="form-input"
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
 
-            <span className="auth-hint">
-              Password must contain 8–72 characters.
-            </span>
-
-            {password.length > 0 && password.length < 8 && (
-              <p className="error-message auth-inline-message" role="alert">
-                Password must contain at least 8 characters.
-              </p>
-            )}
-
-            {password.length > 72 && (
-              <p className="error-message auth-inline-message" role="alert">
-                Password cannot exceed 72 characters.
-              </p>
-            )}
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </div>
 
           {error && (
@@ -159,8 +151,7 @@ export default function Register() {
         </form>
 
         <div className="auth-footer">
-          Already have an account?{" "}
-          <Link to="/login">Login</Link>
+          Already have an account? <Link to="/login">Login</Link>
         </div>
       </div>
 
